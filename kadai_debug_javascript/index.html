@@ -56,6 +56,7 @@
         let countdownInterval;
         let alertInterval;
         let isPaused;
+        let remainingTime = 0;
 
         // 入力フォームの値をタイマーに表示する関数
         function updateTimer() {
@@ -64,8 +65,8 @@
 
             // 入力フォームの値をチェック
             if (minutes < 0 || seconds < 0) {
-                document.getElementById('errors').innerText = "マイナスは入力できません";
-                document.getElementById('errors').classList.remove('hidden');
+                document.getElementById('error').innerText = "マイナスは入力できません";
+                document.getElementById('error').classList.remove('hidden');
                 return;
             }
 
@@ -77,17 +78,20 @@
         function startCountdown() {
             let minutes = document.getElementById('minutes').value || 0;
             let seconds = document.getElementById('seconds').value || 0;
-            let timeLeft = (minutes * 60) + parseInt(seconds);
+            // 入力フォームの値をチェック
+            if (minutes < 0 || seconds < 0) return;
+
+            remainingTime = (minutes * 60) + parseInt(seconds);
             setMode("progress");
             countdownInterval = setInterval(() => {
                 if(!isPaused) {
-                    timeLeft--;
-                    if(timeLeft < 0) {
+                    remainingTime--;
+                    if(remainingTime < 0) {
                         clearInterval(countdownInterval);
                         startAlert();
                     } else {
-                        let m = Math.floor(timeLeft / 60);
-                        let s = timeLeft % 60;
+                        let m = Math.floor(remainingTime / 60);
+                        let s = remainingTime % 60;
                         document.getElementById('timer').innerText = `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
                     }
                 }
@@ -102,14 +106,17 @@
 
         // カウントダウンを再開する関数
         function resumeCountdown() {
+            if (remainingTime <= 0) return;
             isPaused = false;
             setMode("progress");
         }
-
+        
         // カウントダウンをリセットする関数
         function resetCountdown() {
             clearInterval(countdownInterval);
+            isPaused = false;
             updateTimer();
+            stopAlert();
             setMode("restart");
         }
 
@@ -121,7 +128,7 @@
 
         // アラートを開始する関数
         function startAlert() {
-            let alertInterval = setInterval(() => {
+            alertInterval = setInterval(() => {
                 document.body.style.backgroundColor = document.body.style.backgroundColor === 'red' ? 'white' : 'red';
             }, 1000);
             document.getElementById('alertStop').classList.remove('hidden')
