@@ -56,7 +56,6 @@
         let countdownInterval;
         let alertInterval;
         let isPaused;
-        let remainingTime = 0;
 
         // 入力フォームの値をタイマーに表示する関数
         function updateTimer() {
@@ -78,20 +77,18 @@
         function startCountdown() {
             let minutes = document.getElementById('minutes').value || 0;
             let seconds = document.getElementById('seconds').value || 0;
-            // 入力フォームの値をチェック
-            if (minutes < 0 || seconds < 0) return;
-
-            remainingTime = (minutes * 60) + parseInt(seconds);
+            let timeLeft = (minutes * 60) + parseInt(seconds);
+            isPaused = false;
             setMode("progress");
             countdownInterval = setInterval(() => {
                 if(!isPaused) {
-                    remainingTime--;
-                    if(remainingTime < 0) {
+                    timeLeft--;
+                    if(timeLeft < 0) {
                         clearInterval(countdownInterval);
                         startAlert();
                     } else {
-                        let m = Math.floor(remainingTime / 60);
-                        let s = remainingTime % 60;
+                        let m = Math.floor(timeLeft / 60);
+                        let s = timeLeft % 60;
                         document.getElementById('timer').innerText = `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
                     }
                 }
@@ -106,17 +103,14 @@
 
         // カウントダウンを再開する関数
         function resumeCountdown() {
-            if (remainingTime <= 0) return;
             isPaused = false;
             setMode("progress");
         }
-        
+
         // カウントダウンをリセットする関数
         function resetCountdown() {
             clearInterval(countdownInterval);
-            isPaused = false;
             updateTimer();
-            stopAlert();
             setMode("restart");
         }
 
